@@ -20,8 +20,10 @@ const NETWORKS = {
 const requested = new URLSearchParams(location.search).get("net");
 export const NET = NETWORKS[requested] ?? NETWORKS.onyx;
 export const NET_KEY = NETWORKS[requested] ? requested : "onyx";
-export const REALM = `gno.land/r/${OWNER}/trickle`;
-export const REALM_URL = `${NET.web}/r/${OWNER}/trickle`;
+export const REALM = `gno.land/r/${OWNER}/trickle/v1`;
+// Payslip links shared before the /v1 move (#/s/<id>) name streams on this realm.
+export const LEGACY_REALM = `gno.land/r/${OWNER}/trickle`;
+export const REALM_URL = `${NET.web}/r/${OWNER}/trickle/v1`;
 
 // Measured on the realm: one stream costs about 20M gas and each further
 // recipient in a payroll about 7.5M, so the limit grows with the batch.

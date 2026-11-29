@@ -7,18 +7,18 @@ Built for the [Gnome Tavern](https://dorahacks.io/hackathon/gnome-tavern/detail)
 | | |
 |---|---|
 | Network | Gno.land Onyx testnet (`onyx-1`) |
-| Realm | `gno.land/r/g1a04glq8w6ts7r9yzyznpa99qkzwp8pewcf3aef/trickle` |
-| Package | `gno.land/p/g1a04glq8w6ts7r9yzyznpa99qkzwp8pewcf3aef/trickle` |
-| Realm deploy tx | `UpZyIYf2BYb54w3JUajjs2dFEFsCRjoUJlFH43b1xp0=` (block 1387695) |
-| Package deploy tx | `CfFQcwlGWnFPDD8EjEPya0lzDyfuoSRKMah3NC8d4LM=` (block 1387440) |
+| Realm | `gno.land/r/g1a04glq8w6ts7r9yzyznpa99qkzwp8pewcf3aef/trickle/v1` |
+| Package | `gno.land/p/g1a04glq8w6ts7r9yzyznpa99qkzwp8pewcf3aef/trickle/v1` |
+| Realm deploy tx | `O664A7qc0SFciF/JQworJ4hGBWfeo4n8uWDv9IibxcY=` (block 1496101) |
+| Package deploy tx | `+mzgh6Cfg+05eaAumv4CWa4AzN7meXBuS+ybmO4mBGY=` (block 1496100) |
 
-Both are **live** on Onyx: [open the realm](https://onyx.testnets.gno.land/r/g1a04glq8w6ts7r9yzyznpa99qkzwp8pewcf3aef/trickle). See [Deployment](#deployment) to check it yourself.
+Both are **live** on Onyx: [open the realm](https://onyx.testnets.gno.land/r/g1a04glq8w6ts7r9yzyznpa99qkzwp8pewcf3aef/trickle/v1). See [Deployment](#deployment) to check it yourself.
 
 ## Verify it in two minutes
 
 | Claim | How to check |
 |---|---|
-| It is deployed on Gno.land testnet | Open the [realm page](https://onyx.testnets.gno.land/r/g1a04glq8w6ts7r9yzyznpa99qkzwp8pewcf3aef/trickle) or run the `qpkgmeta_json` query under [Deployment](#deployment) |
+| It is deployed on Gno.land testnet | Open the [realm page](https://onyx.testnets.gno.land/r/g1a04glq8w6ts7r9yzyznpa99qkzwp8pewcf3aef/trickle/v1) or run the `qpkgmeta_json` query under [Deployment](#deployment) |
 | The logic is real Gno | [`gno/p/trickle/stream.gno`](gno/p/trickle/stream.gno) and [`gno/r/trickle/trickle.gno`](gno/r/trickle/trickle.gno) |
 | It is tested | `cd gno && gno test ./...`, or the "Gno tests" check on any commit |
 | Money streams per second | Open a stream in the web app and watch the balance tick; the Explore page totals every live stream |
@@ -117,7 +117,7 @@ Open a stream from the command line:
 
 ```sh
 gnokey maketx call \
-  -pkgpath gno.land/r/g1a04glq8w6ts7r9yzyznpa99qkzwp8pewcf3aef/trickle \
+  -pkgpath gno.land/r/g1a04glq8w6ts7r9yzyznpa99qkzwp8pewcf3aef/trickle/v1 \
   -func Create -args <recipient> -args 0 -args 0 -args 2592000 -args true -args "March salary" \
   -send 100000000ugnot -gas-fee 1000000ugnot -gas-wanted 30000000 \
   -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <your-key>
@@ -128,7 +128,7 @@ gnokey maketx call \
 - **My streams**: incoming and outgoing streams with balances that tick every frame, computed from the on-chain schedule and the chain's clock.
 - **New stream** and **Payroll**: forms that explain the schedule in plain words before you sign.
 - **Explore**: live protocol totals and the latest streams.
-- **Payslips**: every stream has a page at `#/s/<id>` with its earnings ticking in large type, a Share button and a WhatsApp link, so a recipient can watch their pay arrive from a message.
+- **Payslips**: every stream has a page at `#/p/<id>` with its earnings ticking in large type, a Share button and a WhatsApp link, so a recipient can watch their pay arrive from a message.
 - **Live wall**: Explore opens with one large number, the GNOT unlocked by the latest streams, moving in real time, with a QR code to open the app on a phone.
 - **Sound and motion**: a chime when a transaction confirms, coins when a withdrawal lands, a drop each time another whole GNOT unlocks. One click in the footer mutes it, and reduced-motion settings are respected.
 - **Wallets**: Adena, or a demo wallet (a throwaway key generated and kept in the browser) so a judge can try it with nothing installed. Fund the demo address from the [faucet](https://faucet.gno.land).
@@ -139,11 +139,11 @@ Both packages were submitted to `onyx-1` with `gnokey maketx addpkg` (transactio
 
 ```sh
 gnokey query vm/qpkgmeta_json \
-  -data gno.land/r/g1a04glq8w6ts7r9yzyznpa99qkzwp8pewcf3aef/trickle \
+  -data gno.land/r/g1a04glq8w6ts7r9yzyznpa99qkzwp8pewcf3aef/trickle/v1 \
   -remote https://rpc.onyx.testnets.gno.land:443
 ```
 
-`"status":"live"` means the realm is callable and its page is served at <https://onyx.testnets.gno.land/r/g1a04glq8w6ts7r9yzyznpa99qkzwp8pewcf3aef/trickle>.
+`"status":"live"` means the realm is callable and its page is served at <https://onyx.testnets.gno.land/r/g1a04glq8w6ts7r9yzyznpa99qkzwp8pewcf3aef/trickle/v1>.
 
 ## License
 
