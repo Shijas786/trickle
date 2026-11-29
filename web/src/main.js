@@ -577,7 +577,8 @@ async function viewPayslip(id) {
   const share = async () => {
     const text = `Watch this GNOT arrive every second${s.memo ? ` (${s.memo})` : ""}`;
     if (navigator.share) {
-      try { await navigator.share({ title: "Trickle payslip", text, url: link }); return; } catch {}
+      try { await navigator.share({ title: "Trickle payslip", text, url: link }); return; }
+      catch (e) { if (e?.name === "AbortError") return; }
     }
     await navigator.clipboard?.writeText(link);
     toast("Link copied");
