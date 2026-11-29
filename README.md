@@ -12,7 +12,7 @@ Built for the [Gnome Tavern](https://dorahacks.io/hackathon/gnome-tavern/detail)
 | Realm deploy tx | `UpZyIYf2BYb54w3JUajjs2dFEFsCRjoUJlFH43b1xp0=` (block 1387695) |
 | Package deploy tx | `CfFQcwlGWnFPDD8EjEPya0lzDyfuoSRKMah3NC8d4LM=` (block 1387440) |
 
-Onyx stores a new package first and activates it once the chain's package approver enables it. See [Deployment](#deployment) for how to check the state.
+Both are **live** on Onyx: [open the realm](https://onyx.testnets.gno.land/r/g1a04glq8w6ts7r9yzyznpa99qkzwp8pewcf3aef/trickle). See [Deployment](#deployment) to check it yourself.
 
 ## Verify it in two minutes
 
@@ -39,7 +39,7 @@ Onyx stores a new package first and activates it once the chain's package approv
 
 | Part | State |
 |---|---|
-| Package and realm | Real Gno code, tested in CI, submitted to Onyx; live once the chain's package approver enables them (see [Deployment](#deployment)) |
+| Package and realm | Real Gno code, tested in CI, live on Onyx (see [Deployment](#deployment)) |
 | Coins | Real testnet GNOT, held by the realm; nothing is simulated |
 | Web app | Reads and writes the chain directly; no backend, no indexer |
 | Demo wallet | A real key generated in your browser and kept in its storage; testnet only |
@@ -135,7 +135,7 @@ gnokey maketx call \
 
 ## Deployment
 
-Both packages were submitted to `onyx-1` with `gnokey maketx addpkg` (transactions above). Onyx runs the `inert` code-submission policy: a submitted package is parked until the chain's package approver enables it. Check the state with:
+Both packages were submitted to `onyx-1` with `gnokey maketx addpkg` (transactions above). Onyx runs the `inert` code-submission policy: a submitted package is parked until the chain's package approver enables it. Both Trickle packages have been enabled and report `"status":"live"`. Check it with:
 
 ```sh
 gnokey query vm/qpkgmeta_json \
