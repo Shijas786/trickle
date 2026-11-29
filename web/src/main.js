@@ -556,8 +556,7 @@ async function viewPayslip(id) {
   let lastWhole = null;
   const update = (t) => {
     const st2 = chain.statusOf(s, t);
-    let v = chain.vested(s, t);
-    if (st2 === "streaming") v += (s.deposit / (s.end - s.start)) * (t - Math.floor(t));
+    const v = chain.vested(s, t);
     big.textContent = fmt(Math.min(v, s.deposit));
     status.className = "pill " + st2;
     status.textContent = st2;
