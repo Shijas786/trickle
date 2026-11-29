@@ -7,12 +7,13 @@ Built for the [Gnome Tavern](https://dorahacks.io/hackathon/gnome-tavern/detail)
 | | |
 |---|---|
 | Network | Gno.land Onyx testnet (`onyx-1`) |
+| Web app | <https://shijas786.github.io/trickle/> |
 | Realm | `gno.land/r/g1a04glq8w6ts7r9yzyznpa99qkzwp8pewcf3aef/trickle/v1` |
 | Package | `gno.land/p/g1a04glq8w6ts7r9yzyznpa99qkzwp8pewcf3aef/trickle/v1` |
 | Realm deploy tx | `O664A7qc0SFciF/JQworJ4hGBWfeo4n8uWDv9IibxcY=` (block 1496101) |
 | Package deploy tx | `+mzgh6Cfg+05eaAumv4CWa4AzN7meXBuS+ybmO4mBGY=` (block 1496100) |
 
-Both are **live** on Onyx: [open the realm](https://onyx.testnets.gno.land/r/g1a04glq8w6ts7r9yzyznpa99qkzwp8pewcf3aef/trickle/v1). See [Deployment](#deployment) to check it yourself.
+Both are **live** on Onyx: [open the realm](https://onyx.testnets.gno.land/r/g1a04glq8w6ts7r9yzyznpa99qkzwp8pewcf3aef/trickle/v1), or try the app at <https://shijas786.github.io/trickle/>. See [Deployment](#deployment) to check it yourself.
 
 ## Verify it in two minutes
 
