@@ -47,9 +47,9 @@ function unwrap(result) {
   return JSON.parse(goUnquote(m[1]));
 }
 
-async function evalJSON(expr) {
+async function evalJSON(expr, realm = REALM) {
   const p = await provider();
-  return unwrap(await p.evaluateExpression(REALM, expr));
+  return unwrap(await p.evaluateExpression(realm, expr));
 }
 
 // Full Bech32 check, checksum included: a mistyped address must be caught
@@ -73,9 +73,9 @@ function isAddress(a) {
   return bech32Polymod([0x67 >> 5, 0, 0x67 & 31, ...words]) === 1;
 }
 
-export const stats = () => evalJSON("StatsJSON()");
+export const stats = (realm) => evalJSON("StatsJSON()", realm);
 export const latest = (limit = 50) => evalJSON(`LatestJSON(0,${limit})`);
-export const stream = (id) => evalJSON(`StreamJSON(${Number(id)})`);
+export const stream = (id, realm) => evalJSON(`StreamJSON(${Number(id)})`, realm);
 // The realm serves at most PAGE streams per call; walk the pages so an old
 // stream with unclaimed funds is never hidden behind newer ones.
 const PAGE = 50;

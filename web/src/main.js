@@ -1,7 +1,7 @@
 import * as chain from "./chain.js";
 import qrcode from "qrcode-generator";
 import * as sound from "./sound.js";
-import { NET, REALM_URL, gasFor, feeFor, STORAGE_PER_STREAM_UGNOT } from "./config.js";
+import { NET, REALM, LEGACY_REALM, REALM_URL, gasFor, feeFor, STORAGE_PER_STREAM_UGNOT } from "./config.js";
 import { wallet, connect, disconnect, restore, onChange, hasAdena, storagePersists } from "./wallet.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -242,7 +242,7 @@ function streamCard(s) {
   }
 
   const card = h("div", { class: "card" },
-    h("div", { class: "head" }, h("a", { href: `#/s/${s.id}`, title: "Open this stream's live payslip" }, `Stream #${s.id}`), pill),
+    h("div", { class: "head" }, h("a", { href: `#/p/${s.id}`, title: "Open this stream's live payslip" }, `Stream #${s.id}`), pill),
     h("div", { class: "amount" }, amount, sub),
     h("div", { class: "bar" }, fill, paid),
     s.memo && h("div", { class: "memo" }, s.memo),
@@ -546,8 +546,8 @@ async function viewPayroll() {
 
 // A payslip anyone can open from a shared link: the recipient watches the
 // money arrive, no wallet needed to look.
-async function viewPayslip(id) {
-  const [st, s] = await Promise.all([chain.stats(), chain.stream(id)]);
+async function viewPayslip(id, realm) {
+  const [st, s] = await Promise.all([chain.stats(realm), chain.stream(id, realm)]);
   clockOffset = st.now - Date.now() / 1000;
   const big = h("div", { class: "slip-amount amount" }, "");
   const status = h("span", { class: "pill" }, "");
@@ -608,8 +608,9 @@ let renderSeq = 0;
 
 async function route() {
   const key = location.hash.replace(/^#\/?/, "");
-  const slip = /^s\/(\d+)$/.exec(key);
-  const [tab, view] = slip ? ["explore", () => viewPayslip(Number(slip[1]))] : routes[key] ?? routes[""];
+  const slip = /^([ps])\/(\d+)$/.exec(key);
+  const slipRealm = slip?.[1] === "s" ? LEGACY_REALM : REALM;
+  const [tab, view] = slip ? ["explore", () => viewPayslip(Number(slip[2]), slipRealm)] : routes[key] ?? routes[""];
   for (const a of document.querySelectorAll("#nav a")) a.classList.toggle("active", a.dataset.tab === tab);
   const seq = ++renderSeq;
   try {

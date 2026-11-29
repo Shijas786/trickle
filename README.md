@@ -128,7 +128,7 @@ gnokey maketx call \
 - **My streams**: incoming and outgoing streams with balances that tick every frame, computed from the on-chain schedule and the chain's clock.
 - **New stream** and **Payroll**: forms that explain the schedule in plain words before you sign.
 - **Explore**: live protocol totals and the latest streams.
-- **Payslips**: every stream has a page at `#/s/<id>` with its earnings ticking in large type, a Share button and a WhatsApp link, so a recipient can watch their pay arrive from a message.
+- **Payslips**: every stream has a page at `#/p/<id>` with its earnings ticking in large type, a Share button and a WhatsApp link, so a recipient can watch their pay arrive from a message.
 - **Live wall**: Explore opens with one large number, the GNOT unlocked by the latest streams, moving in real time, with a QR code to open the app on a phone.
 - **Sound and motion**: a chime when a transaction confirms, coins when a withdrawal lands, a drop each time another whole GNOT unlocks. One click in the footer mutes it, and reduced-motion settings are respected.
 - **Wallets**: Adena, or a demo wallet (a throwaway key generated and kept in the browser) so a judge can try it with nothing installed. Fund the demo address from the [faucet](https://faucet.gno.land).
