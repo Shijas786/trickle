@@ -7,10 +7,12 @@ import (
 
 	"gno.land/p/nt/avl/v0"
 	"gno.land/p/nt/markdown/sanitize/v0"
+
+	"gno.land/p/g1a04glq8w6ts7r9yzyznpa99qkzwp8pewcf3aef/trickle/v1"
 )
 
 const (
-	realmPath = "/r/g1a04glq8w6ts7r9yzyznpa99qkzwp8pewcf3aef/trickle"
+	realmPath = "/r/g1a04glq8w6ts7r9yzyznpa99qkzwp8pewcf3aef/trickle/v1"
 	pageSize  = 20
 	maxPages  = 1 << 20
 	barWidth  = 24
@@ -150,7 +152,7 @@ func renderStream(r *Record, now int64) string {
 	row("Unlocked", gnot(vested))
 	row("Withdrawn", gnot(r.Withdrawn))
 	row("Withdrawable now", "**"+gnot(r.Withdrawable(now))+"**")
-	row("Rate", gnot(r.RatePerDay())+" / day")
+	row("Rate", rate(r.Stream))
 	row("Start", date(r.Start))
 	if r.Cliff != r.Start {
 		row("Cliff", date(r.Cliff))
@@ -202,6 +204,19 @@ func gnot(ugnot int64) string {
 		return whole + " GNOT"
 	}
 	return whole + "." + frac + " GNOT"
+}
+
+// rate picks the unit the web app uses, so both show the same number.
+func rate(s trickle.Stream) string {
+	d := s.End - s.Start
+	switch {
+	case d >= 2*86400:
+		return gnot(s.RatePer(86400)) + " / day"
+	case d >= 2*3600:
+		return gnot(s.RatePer(3600)) + " / hour"
+	default:
+		return gnot(s.RatePer(60)) + " / minute"
+	}
 }
 
 func percent(part, total int64) string {

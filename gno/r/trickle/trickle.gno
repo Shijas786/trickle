@@ -4,7 +4,7 @@
 // has not unlocked yet.
 //
 // Use cases: salaries, grants, vesting with a cliff, subscriptions, escrowed
-// freelance work. The schedule math lives in gno.land/p/g1a04glq8w6ts7r9yzyznpa99qkzwp8pewcf3aef/trickle
+// freelance work. The schedule math lives in gno.land/p/g1a04glq8w6ts7r9yzyznpa99qkzwp8pewcf3aef/trickle/v1
 // and is reusable by any realm.
 package trickle
 
@@ -18,7 +18,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"gno.land/p/g1a04glq8w6ts7r9yzyznpa99qkzwp8pewcf3aef/trickle"
+	"gno.land/p/g1a04glq8w6ts7r9yzyznpa99qkzwp8pewcf3aef/trickle/v1"
 	"gno.land/p/nt/avl/v0"
 	"gno.land/p/nt/seqid/v0"
 )

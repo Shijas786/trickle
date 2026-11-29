@@ -1,6 +1,7 @@
 package trickle
 
 import (
+	"math"
 	"testing"
 
 	"gno.land/p/nt/testutils/v0"
@@ -166,5 +167,8 @@ func TestCancelRules(t *testing.T) {
 
 func TestRatePerDay(t *testing.T) {
 	uassert.Equal(t, int64(1000), mk(t, 30000, 0, 0, 30*86400, true).RatePerDay())
-	uassert.Equal(t, int64(500), mk(t, 500, 0, 0, 60, true).RatePerDay())
+	uassert.Equal(t, int64(720000), mk(t, 500, 0, 0, 60, true).RatePerDay())
+	uassert.Equal(t, int64(144_000_000), mk(t, 6_000_000, 0, 0, 3600, true).RatePerDay())
+	uassert.Equal(t, int64(100_000), mk(t, 6_000_000, 0, 0, 3600, true).RatePer(60))
+	uassert.Equal(t, int64(math.MaxInt64), mk(t, math.MaxInt64, 0, 0, 1, true).RatePerDay())
 }

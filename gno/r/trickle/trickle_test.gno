@@ -16,7 +16,7 @@ var (
 	bob   = testutils.TestAddress("bob")
 	carol = testutils.TestAddress("carol")
 
-	realmAddr = chain.PackageAddress("gno.land/r/g1a04glq8w6ts7r9yzyznpa99qkzwp8pewcf3aef/trickle")
+	realmAddr = chain.PackageAddress("gno.land/r/g1a04glq8w6ts7r9yzyznpa99qkzwp8pewcf3aef/trickle/v1")
 )
 
 // send attaches ugnot to the next call the way the chain does: the coins

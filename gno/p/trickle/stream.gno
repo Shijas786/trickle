@@ -2,6 +2,7 @@ package trickle
 
 import (
 	"errors"
+	"math"
 	"math/bits"
 )
 
@@ -195,14 +196,23 @@ func (s *Stream) CancelBySender(now int64) (toRecipient, toSender int64, err err
 	return s.Cancel(now)
 }
 
-// RatePerDay is the average unlock rate, per 86400 seconds, rounded down.
-func (s Stream) RatePerDay() int64 {
+// RatePer is the average unlock rate per the given number of seconds,
+// rounded down, and capped at MaxInt64 for extreme rates.
+func (s Stream) RatePer(seconds int64) int64 {
 	d := s.End - s.Start
-	if d <= 86400 {
-		return s.Deposit
+	hi, lo := bits.Mul64(uint64(s.Deposit), uint64(seconds))
+	if hi >= uint64(d) {
+		return math.MaxInt64
 	}
-	return mulDiv(s.Deposit, 86400, d)
+	q, _ := bits.Div64(hi, lo, uint64(d))
+	if q > math.MaxInt64 {
+		return math.MaxInt64
+	}
+	return int64(q)
 }
+
+// RatePerDay is the average unlock rate per 86400 seconds, rounded down.
+func (s Stream) RatePerDay() int64 { return s.RatePer(86400) }
 
 // mulDiv returns floor(a*b/c) for non-negative a, b and positive c with
 // a*b/c <= MaxInt64, using a 128-bit intermediate so a*b cannot overflow.
