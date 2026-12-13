@@ -2,8 +2,26 @@ import { GnoJSONRPCProvider } from "@gnolang/gno-js-client";
 import { NET, REALM } from "./config.js";
 
 let providerPromise;
+
+async function openProvider(url) {
+  const client = await GnoJSONRPCProvider.create(url);
+  const status = await client.getStatus();
+  if (status.node_info.network !== NET.chainId) throw new Error("Unexpected chain ID");
+  return client;
+}
+
 export function provider() {
-  providerPromise ??= GnoJSONRPCProvider.create(NET.rpc);
+  if (providerPromise) return providerPromise;
+  // Only race read-only startup checks. A transaction is never retried on another node.
+  const urls = NET.backupRpc ? [NET.rpc, NET.backupRpc] : [NET.rpc];
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error("Node timeout")), 10000);
+  });
+  providerPromise = Promise.race([Promise.any(urls.map(openProvider)), timeout]).catch(() => {
+    providerPromise = undefined;
+    throw new Error("No node available for " + NET.label);
+  }).finally(() => clearTimeout(timer));
   return providerPromise;
 }
 
