@@ -32,6 +32,10 @@ jobs:
         working-directory: web
       - run: npm run build
         working-directory: web
+      - name: Include the demo in the Pages artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download demo-video --pattern '*.mp4' --output web/dist/demo.mp4
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
