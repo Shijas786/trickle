@@ -1,6 +1,6 @@
 import { GnoWallet } from "@gnolang/gno-js-client";
 import { provider } from "./chain.js";
-import { NET, REALM, gasFor, feeFor, depositFor } from "./config.js";
+import { ALLOW_DEMO, NET, REALM, gasFor, feeFor, depositFor } from "./config.js";
 
 // Browsers can block site storage; fall back to memory so the app still works
 // for the visit (the demo wallet is then forgotten on reload).
@@ -142,6 +142,9 @@ async function connectBurner() {
 }
 
 export async function connect(kind) {
+  if (kind === "burner" && !ALLOW_DEMO) {
+    throw new Error("Demo wallets are for testing. Connect Adena on mainnet.");
+  }
   current = kind === "adena" ? await connectAdena() : await connectBurner();
   store.setItem(LAST_KIND, kind);
   emit();
@@ -156,7 +159,7 @@ export function disconnect() {
 
 export async function restore() {
   const kind = store.getItem(LAST_KIND);
-  if (kind === "burner" || (kind === "adena" && hasAdena())) {
+  if ((kind === "burner" && ALLOW_DEMO) || (kind === "adena" && hasAdena())) {
     try {
       await connect(kind);
     } catch {

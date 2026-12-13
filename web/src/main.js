@@ -1,7 +1,7 @@
 import * as chain from "./chain.js";
 import qrcode from "qrcode-generator";
 import * as sound from "./sound.js";
-import { NET, REALM, LEGACY_REALM, REALM_URL, gasFor, feeFor, STORAGE_PER_STREAM_UGNOT } from "./config.js";
+import { ALLOW_DEMO, NET, REALM, LEGACY_REALM, REALM_URL, gasFor, feeFor, STORAGE_PER_STREAM_UGNOT } from "./config.js";
 import { wallet, connect, disconnect, restore, onChange, hasAdena, storagePersists } from "./wallet.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -24,6 +24,40 @@ function h(tag, attrs = {}, ...children) {
     el.append(c.nodeType ? c : document.createTextNode(String(c)));
   }
   return el;
+}
+
+const symbols = {
+  wallet: "M19 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V6m18 6h-4a2 2 0 0 0 0 4h4",
+  arrow: "M4 12h16m-7-7 7 7-7 7",
+  external: "M6 18 18 6M7 6h11v11",
+  sound: "M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6m3-9q6 6 0 12",
+  muted: "M3 9h4l5-4v14l-5-4H3zM16 10l5 5m0-5-5 5",
+  copy: "M9 9h11v12H9zM15 5V3H3v12h2",
+  close: "M6 6l12 12M18 6 6 18",
+  flow: "M2 7q4-3 10 0t10 0M2 12q4-3 10 0t10 0M2 17q4-3 10 0t10 0",
+  clock: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2",
+  lock: "M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3m-4 4v3",
+  incoming: "M18 6 6 18m11 0H6V7",
+  plus: "M12 5v14M5 12h14",
+  share: "M12 15V3M7 8l5-5 5 5M5 12H3v9h18v-9h-2",
+};
+
+function icon(name) {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("class", "icon");
+  svg.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS(ns, "path");
+  path.setAttribute("d", symbols[name]);
+  svg.append(path);
+  return svg;
+}
+
+function waterArt() {
+  return h("div", { class: "water", "aria-hidden": "true" },
+    h("div", { class: "ripples" }), h("div", { class: "droplet" }),
+    h("i"), h("i"), h("i"), h("i"));
 }
 
 const UGNOT = 1_000_000;
@@ -118,12 +152,12 @@ function renderWallet() {
   const w = wallet();
   if (w) {
     box.append(
-      myBalance != null && h("span", { class: "small muted amount" }, fmtShort(myBalance) + " GNOT"),
+      ...(myBalance == null ? [] : [h("span", { class: "small muted amount" }, fmtShort(myBalance) + " GNOT")]),
       h("button", {
         class: "addr mono", title: `${w.address} (click to copy)`,
         onclick: () => navigator.clipboard?.writeText(w.address).then(() => toast("Address copied")),
-      }, (w.kind === "burner" ? "Demo · " : "") + short(w.address)),
-      h("button", { onclick: disconnect, title: "Disconnect" }, "✕"),
+      }, (w.kind === "burner" ? "Demo · " : "") + short(w.address), icon("copy")),
+      h("button", { onclick: disconnect, title: "Disconnect", "aria-label": "Disconnect" }, icon("close")),
     );
     return;
   }
@@ -134,12 +168,19 @@ function renderWallet() {
         disabled: !hasAdena(),
         onclick: () => doConnect("adena"),
       }, "Adena wallet", h("span", {}, hasAdena() ? "Use your Adena browser extension" : "Extension not detected in this browser")),
-      h("button", { onclick: () => doConnect("burner") },
-        "Demo wallet", h("span", {}, "A throwaway testnet key kept in this browser. No install needed.")),
+      ALLOW_DEMO && h("button", { onclick: () => doConnect("burner") },
+        "Demo wallet", h("span", {}, "A temporary key in this browser. Use only with test funds.")),
     ));
   };
-  box.append(h("button", { class: "primary", id: "connect", onclick: open }, "Connect wallet"));
+  box.append(h("button", { class: "primary", id: "connect", onclick: open }, icon("wallet"), "Connect wallet"));
 }
+
+document.addEventListener("click", (e) => {
+  if (!$("#wallet").contains(e.target)) $("#wallet .menu")?.remove();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") $("#wallet .menu")?.remove();
+});
 
 async function doConnect(kind) {
   try {
@@ -242,12 +283,12 @@ function streamCard(s) {
   }
 
   const card = h("div", { class: "card" },
-    h("div", { class: "head" }, h("a", { href: `#/p/${s.id}`, title: "Open this stream's live payslip" }, `Stream #${s.id}`), pill),
+    h("div", { class: "head" }, h("a", { href: `#/p/${s.id}`, title: "Open this stream's live payslip" }, `Stream #${s.id}`, icon("external")), pill),
     h("div", { class: "amount" }, amount, sub),
     h("div", { class: "bar" }, fill, paid),
     s.memo && h("div", { class: "memo" }, s.memo),
     h("div", { class: "row" }, h("span", {}, "From ", h("b", { class: "mono", title: s.sender }, short(s.sender))), h("span", {}, "To ", h("b", { class: "mono", title: s.recipient }, short(s.recipient)))),
-    h("div", { class: "row" }, h("span", {}, rate(s.deposit, s.end - s.start)), left),
+    h("div", { class: "row" }, h("span", {}, icon("clock"), rate(s.deposit, s.end - s.start)), left),
     acts,
   );
   update(now());
@@ -256,68 +297,93 @@ function streamCard(s) {
 }
 
 function grid(list, emptyText) {
-  if (!list.length) return h("div", { class: "empty" }, emptyText);
+  if (!list.length) return h("div", { class: "empty" }, icon("flow"), emptyText);
   return h("div", { class: "grid" }, list.map(streamCard));
 }
 
 function statsRow(st) {
-  const cell = (k, v) => h("div", { class: "stat" }, h("div", { class: "k" }, k), h("div", { class: "v amount" }, v));
+  const cell = (symbol, k, v, unit = true) => h("div", { class: "stat" },
+    h("div", { class: "k" }, icon(symbol), k),
+    h("div", { class: "v amount" }, st ? (unit ? fmtShort(v) : v) : "—", unit && h("small", {}, " GNOT")));
   return h("div", { class: "stats" },
-    cell("Streams", st.streams),
-    cell("Total streamed in", fmtShort(st.deposited) + " GNOT"),
-    cell("Paid out", fmtShort(st.paid) + " GNOT"),
-    cell("Locked now", fmtShort(st.locked) + " GNOT"),
+    cell("flow", "Total streams", st?.streams, false),
+    cell("incoming", "Deposited", st?.deposited),
+    cell("external", "Paid out", st?.paid),
+    cell("lock", "Locked now", st?.locked),
   );
 }
 
 // ---------- views ----------
 
+async function loadStats(box) {
+  if (box.getAttribute("aria-busy") === "true") return;
+  box.setAttribute("aria-busy", "true");
+  try {
+    box.replaceChildren(statsRow(await chain.stats()));
+  } catch (e) {
+    box.replaceChildren(statsRow(), h("div", { class: "unavailable" },
+      h("span", { title: e.message || String(e) }, "Network activity unavailable"),
+      h("button", { onclick: () => loadStats(box) }, "Retry")));
+  } finally {
+    box.setAttribute("aria-busy", "false");
+  }
+}
+
 async function viewHome() {
   const w = wallet();
-  const st = await chain.stats();
-  clockOffset = st.now - Date.now() / 1000;
-
   if (!w) {
     const demo = h("div", { class: "amount" }, "");
-    const t0 = now();
-    tickers.add((t) => { demo.textContent = "+" + fmt(((t - t0) * 3000 * UGNOT) / 2592000) + " GNOT"; });
+    const monthlySalary = 3000 * UGNOT;
+    tickers.add(() => { demo.textContent = "+" + fmt((performance.now() / 1000) * monthlySalary / UNITS.months); });
+    const stats = h("div", { id: "activity", "aria-live": "polite" }, statsRow());
+    loadStats(stats);
     return [
       h("section", { class: "hero" },
-        h("div", {},
-          h("h1", {}, "Money that arrives every second."),
-          h("p", { class: "tagline" }, "86,400 paydays a day, on Gno.land."),
-          h("p", { class: "lead" }, "Lock GNOT once and it unlocks for the recipient continuously: salaries, grants, vesting with a cliff, subscriptions. They withdraw whenever they like. Cancel any time and only the unearned part comes back."),
+        h("div", { class: "intro" },
+          h("p", { class: "eyebrow" }, icon("flow"), "86,400 paydays a day"),
+          h("h1", {}, "Money that arrives ", h("em", {}, "every second.")),
+          h("p", { class: "lead" }, "Stream salaries, grants and subscriptions on Gno.land. Fund once in GNOT. Withdraw as you earn."),
           h("div", { class: "actions" },
-            h("button", { class: "primary", onclick: () => doConnect("burner") }, "Try it with a demo wallet"),
-            h("a", { class: "btn", href: "#/explore" }, "Explore live streams"),
+            ALLOW_DEMO
+              ? h("button", { class: "primary", onclick: () => doConnect("burner") }, "Try demo wallet", icon("arrow"))
+              : h("a", { class: "btn primary", href: "?net=onyx" }, "Try on testnet", icon("arrow")),
+            h("a", { class: "btn", href: "#/explore" }, "Explore streams", icon("external")),
           ),
         ),
-        h("div", { class: "demo" },
-          h("div", { class: "muted small" }, "A 3,000 GNOT monthly salary, since you opened this page"),
-          demo,
-          h("div", { class: "muted small", style: "margin-top:8px" }, "Paid by the second instead of on the 30th."),
+        h("div", { class: "scene" },
+          waterArt(),
+          h("div", { class: "demo" },
+            h("div", { class: "demo-label" }, h("span", { class: "signal" }), "Salary preview", h("span", {}, "3,000 GNOT / month")),
+            h("div", { class: "counter" }, demo, h("small", {}, "GNOT")),
+            h("div", { class: "muted small" }, "Earned since you opened this page"),
+          ),
         ),
       ),
-      statsRow(st),
+      h("section", { class: "network" },
+        h("h2", {}, "Network activity", h("span", {}, NET.label)), stats),
     ];
   }
 
+  const st = await chain.stats();
+  clockOffset = st.now - Date.now() / 1000;
   const [inc, out] = await Promise.all([chain.incoming(w.address), chain.outgoing(w.address)]);
   return [
+    h("div", { class: "title-row" }, h("h1", {}, "My streams"),
+      h("a", { class: "btn primary", href: "#/new" }, icon("plus"), "New stream")),
     myBalance === 0 && h("div", { class: "banner" },
       h("span", {}, wallet().kind === "burner" && !storagePersists()
         ? "This browser blocks site storage, so this demo wallet is forgotten when the page reloads and anything sent to it is lost. Allow storage for this site, or use Adena, before funding it."
-        : "This wallet has no testnet GNOT yet. Copy your address and request some from the faucet."),
+        : NET.faucet ? "This wallet has no testnet GNOT yet. Copy your address and request some from the faucet."
+        : "This wallet has no GNOT yet."),
       h("span", { style: "display:flex;gap:8px" },
         h("button", { onclick: () => navigator.clipboard?.writeText(w.address).then(() => toast("Address copied")) }, "Copy address"),
         NET.faucet && h("a", { class: "btn primary", href: NET.faucet, target: "_blank", rel: "noopener" }, "Open faucet"),
       ),
     ),
-    h("h2", { style: "margin-top:0" }, "Incoming"),
+    h("h2", {}, icon("incoming"), "Incoming", h("span", {}, inc.length)),
     grid(inc, "Nobody is streaming to you yet. Share your address to get paid by the second."),
-    h("h2", {}, "Outgoing"),
+    h("h2", {}, icon("external"), "Outgoing", h("span", {}, out.length)),
     grid(out, "You have not opened a stream yet."),
-    !out.length && h("p", {}, h("a", { class: "btn primary", href: "#/new" }, "Open your first stream")),
   ];
 }
 
@@ -362,8 +428,9 @@ function liveWall(list) {
   code.innerHTML = qr.createSvgTag({ cellSize: 3, margin: 2, scalable: true });
 
   return h("div", { class: "wall" },
-    h("div", {},
-      h("div", { class: "k" }, "GNOT unlocked by the latest streams"),
+    waterArt(),
+    h("div", { class: "wall-copy" },
+      h("div", { class: "k" }, icon("flow"), "GNOT unlocked by the latest streams"),
       total,
       h("div", { class: "wall-sub" }, active, " streams flowing · ", perSec, " every second"),
     ),
@@ -375,42 +442,37 @@ async function viewExplore() {
   const [st, list] = await Promise.all([chain.stats(), chain.latest(50)]);
   clockOffset = st.now - Date.now() / 1000;
   return [
-    h("h1", {}, "Live on " + NET.label),
-    h("p", { class: "lead" }, "Every stream is public state in the ",
-      h("a", { href: REALM_URL, target: "_blank", rel: "noopener" }, "Trickle realm"),
-      ". Nothing here is simulated."),
+    h("div", { class: "title-row" },
+      h("h1", {}, "Live on ", h("em", {}, NET.label)),
+      h("a", { class: "realm", href: REALM_URL, target: "_blank", rel: "noopener" }, "Trickle realm", icon("external"))),
     liveWall(list),
     statsRow(st),
-    h("h2", {}, "Latest streams"),
+    h("h2", {}, "Latest streams", h("span", {}, list.length)),
     grid(list, "No streams yet. Be the first."),
   ];
 }
 
 function scheduleFields() {
+  const field = (id, name, hint, unit) => h("div", { class: "two" },
+    h("label", { for: id }, name, hint && h("span", {}, hint)),
+    h("input", { id, type: "number", min: id === "dur" ? "1" : "0", step: "1",
+      value: id === "dur" ? "30" : "0", required: id === "dur" }),
+    h("select", { id: id + "Unit", "aria-label": name + " unit" },
+      Object.keys(UNITS).map((u) => h("option", { value: u, selected: u === unit }, u))),
+  );
   return [
-    h("div", { class: "two" },
-      h("div", {}, h("label", { for: "dur" }, "Stream over"), h("input", { id: "dur", type: "number", min: "1", step: "1", value: "30", required: true })),
-      h("div", {}, h("label", { for: "durUnit" }, "Unit"), unitSelect("durUnit", "days")),
+    h("div", { class: "schedule" },
+      field("dur", "Stream duration", "", "days"),
+      field("cliff", "Withdrawal cliff", "No withdrawals before this", "days"),
+      field("delay", "Start delay", "0 starts immediately", "hours"),
     ),
-    h("div", { class: "two" },
-      h("div", {}, h("label", { for: "cliff" }, "Cliff (nothing withdrawable before)"), h("input", { id: "cliff", type: "number", min: "0", step: "1", value: "0" })),
-      h("div", {}, h("label", { for: "cliffUnit" }, "Unit"), unitSelect("cliffUnit", "days")),
-    ),
-    h("div", { class: "two" },
-      h("div", {}, h("label", { for: "delay" }, "Start after (0 = now)"), h("input", { id: "delay", type: "number", min: "0", step: "1", value: "0" })),
-      h("div", {}, h("label", { for: "delayUnit" }, "Unit"), unitSelect("delayUnit", "hours")),
-    ),
-    h("label", { for: "memo" }, "Memo (optional, public)"),
-    h("input", { id: "memo", type: "text", maxlength: "80", placeholder: "March salary" }),
+    h("label", { for: "memo" }, "Memo", h("span", {}, "Public · optional")),
+    h("input", { id: "memo", type: "text", maxlength: "80", placeholder: "March salary", autocomplete: "off" }),
     h("label", { class: "check" },
       h("input", { id: "cancelable", type: "checkbox", checked: true }),
-      h("span", {}, "I can cancel and reclaim what has not unlocked", h("br"), h("span", { class: "muted small" }, "Untick for a commitment the recipient can rely on, such as vesting.")),
+      h("span", {}, "Allow me to cancel", h("br"), h("span", { class: "muted small" }, "Only funds that haven’t unlocked will be returned to you.")),
     ),
   ];
-}
-
-function unitSelect(id, selected) {
-  return h("select", { id }, Object.keys(UNITS).map((u) => h("option", { value: u, selected: u === selected }, u)));
 }
 
 function readSchedule(form) {
@@ -447,18 +509,62 @@ function describe(sch, total) {
   ].join("");
 }
 
-async function viewNew() {
-  const summary = h("div", { class: "summary" }, "");
-  const submit = h("button", { class: "primary", type: "submit" }, "Start streaming");
+function composer(label, fields) {
+  const summary = h("div", { class: "summary", "aria-live": "polite" });
+  const submit = h("button", { class: "primary", type: "submit" }, label, icon("arrow"));
   const form = h("form", { class: "panel" },
+    h("section", { class: "inputs" }, fields, scheduleFields()),
+    h("aside", { class: "review" },
+      h("div", { class: "review-art" }, waterArt()),
+      h("h2", {}, icon("flow"), "Payment summary"),
+      summary,
+      h("div", { class: "submit" }, submit),
+      h("div", { class: "secure" }, icon("lock"), NET.label),
+    ),
+  );
+  return { form, summary, submit };
+}
+
+async function submitPayment(form, submit, read) {
+  if (busy || submit.disabled) return;
+  const sender = wallet();
+  if (!sender) return toast("Connect a wallet first.", true);
+  submit.disabled = true;
+  try {
+    const d = read();
+    const startAt = d.delayS ? (await chain.stats()).now + d.delayS : 0;
+    if (!form.isConnected || wallet() !== sender) return;
+    const args = [d.to ?? d.pairs.join(","), startAt, d.cliffS, d.durationS, d.cancelable, d.memo];
+    const ok = d.pairs
+      ? await send(`${d.pairs.length} streams opened`, "CreateBatch", args, d.total, d.pairs.length)
+      : await send("Stream opened", "Create", args, d.total);
+    if (ok) location.hash = "#/";
+  } catch (e) {
+    toast(e.message, true);
+  } finally {
+    submit.disabled = false;
+  }
+}
+
+function showPayment(summary, d) {
+  const count = d.pairs?.length ?? 1;
+  summary.className = "summary";
+  summary.replaceChildren(
+    h("strong", { class: "amount" }, fmtShort(d.total), h("small", {}, " GNOT")),
+    h("p", {}, d.to ? short(d.to) + " receives " : count + " streams in total: ", describe(d, d.total)),
+    h("div", { class: "cost" }, costNote(count)),
+  );
+}
+
+async function viewNew() {
+  const { form, summary, submit } = composer("Start streaming", [
     h("label", { for: "to" }, "Recipient address"),
     h("input", { id: "to", type: "text", placeholder: "g1…", required: true, autocomplete: "off", spellcheck: "false" }),
-    h("label", { for: "amt" }, "Total amount (GNOT)"),
-    h("input", { id: "amt", type: "text", inputmode: "decimal", placeholder: "100", required: true, autocomplete: "off" }),
-    scheduleFields(),
-    summary,
-    h("div", { class: "submit" }, submit),
-  );
+    h("label", { for: "amt" }, "Total amount"),
+    h("div", { class: "denom" },
+      h("input", { id: "amt", type: "text", inputmode: "decimal", placeholder: "0.00", required: true, autocomplete: "off", "aria-label": "Total amount in GNOT" }),
+      h("span", {}, "GNOT")),
+  ]);
   const read = () => {
     const to = $("#to", form).value.trim();
     const total = toUgnot($("#amt", form).value);
@@ -469,39 +575,27 @@ async function viewNew() {
   };
   const refresh = () => {
     try {
-      const d = read();
-      summary.className = "summary";
-      summary.textContent = `${short(d.to)} receives ${describe(d, d.total)} ${costNote(1)}`;
+      showPayment(summary, read());
     } catch (e) {
       summary.className = "summary muted";
       summary.textContent = e.message;
     }
   };
   form.addEventListener("input", refresh);
-  form.addEventListener("submit", async (ev) => {
+  form.addEventListener("submit", (ev) => {
     ev.preventDefault();
-    let d;
-    try { d = read(); } catch (e) { return toast(e.message, true); }
-    submit.disabled = true;
-    const startAt = d.delayS ? Math.floor(now()) + d.delayS : 0;
-    const ok = await send("Stream opened", "Create", [d.to, startAt, d.cliffS, d.durationS, d.cancelable, d.memo], d.total);
-    submit.disabled = false;
-    if (ok) location.hash = "#/";
+    submitPayment(form, submit, read);
   });
   refresh();
-  return [h("h1", {}, "New stream"), h("p", { class: "lead" }, "The full amount is locked in the realm now and unlocks for the recipient second by second."), form];
+  return [h("h1", {}, "New ", h("em", {}, "stream")), h("p", { class: "lead" }, "Lock GNOT up front. Your recipient earns it second by second."), form];
 }
 
 async function viewPayroll() {
-  const summary = h("div", { class: "summary" }, "");
-  const submit = h("button", { class: "primary", type: "submit" }, "Run payroll");
-  const form = h("form", { class: "panel" },
-    h("label", { for: "rows" }, "One recipient per line: address, amount in GNOT (up to 50)"),
+  const { form, summary, submit } = composer("Run payroll", [
+    h("label", { for: "rows" }, "Recipients", h("span", {}, "Up to 50")),
+    h("div", { class: "muted small" }, "One per line: address, amount in GNOT"),
     h("textarea", { id: "rows", required: true, spellcheck: "false", placeholder: "g1abc…, 1200\ng1def…, 950.5" }),
-    scheduleFields(),
-    summary,
-    h("div", { class: "submit" }, submit, h("span", { class: "muted small" }, "One transaction opens every stream.")),
-  );
+  ]);
   const read = () => {
     const rows = $("#rows", form).value.split("\n").map((l) => l.trim()).filter(Boolean);
     if (!rows.length) throw new Error("Add at least one recipient.");
@@ -521,27 +615,19 @@ async function viewPayroll() {
   };
   const refresh = () => {
     try {
-      const d = read();
-      summary.className = "summary";
-      summary.textContent = `${d.pairs.length} streams, ${fmtShort(d.total)} GNOT in total: ${describe(d, d.total)} ${costNote(d.pairs.length)}`;
+      showPayment(summary, read());
     } catch (e) {
       summary.className = "summary muted";
       summary.textContent = e.message;
     }
   };
   form.addEventListener("input", refresh);
-  form.addEventListener("submit", async (ev) => {
+  form.addEventListener("submit", (ev) => {
     ev.preventDefault();
-    let d;
-    try { d = read(); } catch (e) { return toast(e.message, true); }
-    submit.disabled = true;
-    const startAt = d.delayS ? Math.floor(now()) + d.delayS : 0;
-    const ok = await send(`${d.pairs.length} streams opened`, "CreateBatch", [d.pairs.join(","), startAt, d.cliffS, d.durationS, d.cancelable, d.memo], d.total, d.pairs.length);
-    submit.disabled = false;
-    if (ok) location.hash = "#/";
+    submitPayment(form, submit, read);
   });
   refresh();
-  return [h("h1", {}, "Payroll"), h("p", { class: "lead" }, "Pay a whole team on the same schedule in a single transaction."), form];
+  return [h("h1", {}, "Team ", h("em", {}, "payroll")), h("p", { class: "lead" }, "Pay your team on the same schedule in a single transaction."), form];
 }
 
 // A payslip anyone can open from a shared link: the recipient watches the
@@ -586,6 +672,7 @@ async function viewPayslip(id, realm) {
   const wa = `https://wa.me/?text=${encodeURIComponent("Watch this GNOT arrive every second: " + link)}`;
   return [
     h("section", { class: "slip" },
+      waterArt(),
       h("div", { class: "slip-head" }, h("span", { class: "muted" }, `Payslip · Stream #${s.id}`), status),
       s.memo && h("h1", { class: "slip-memo" }, s.memo),
       h("div", { class: "muted small" }, "GNOT earned so far"),
@@ -593,9 +680,9 @@ async function viewPayslip(id, realm) {
       h("div", { class: "bar" }, fill),
       facts,
       h("div", { class: "actions" },
-        h("button", { class: "primary", onclick: share }, "Share this payslip"),
+        h("button", { class: "primary", onclick: share }, icon("share"), "Share this payslip"),
         h("a", { class: "btn", href: wa, target: "_blank", rel: "noopener" }, "Send on WhatsApp"),
-        h("a", { class: "btn", href: `${REALM_URL}:stream/${s.id}`, target: "_blank", rel: "noopener" }, "Verify on gno.land"),
+        h("a", { class: "btn", href: `${REALM_URL}:stream/${s.id}`, target: "_blank", rel: "noopener" }, "Verify on gno.land", icon("external")),
       ),
     ),
   ];
@@ -611,7 +698,17 @@ async function route() {
   const slip = /^([ps])\/(\d+)$/.exec(key);
   const slipRealm = slip?.[1] === "s" ? LEGACY_REALM : REALM;
   const [tab, view] = slip ? ["explore", () => viewPayslip(Number(slip[2]), slipRealm)] : routes[key] ?? routes[""];
-  for (const a of document.querySelectorAll("#nav a")) a.classList.toggle("active", a.dataset.tab === tab);
+  for (const a of document.querySelectorAll("#nav a")) {
+    a.classList.toggle("active", a.dataset.tab === tab);
+    if (a.dataset.tab === tab) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  }
+  const page = slip ? key : tab === "home" && wallet() ? "dashboard" : tab;
+  if (app.dataset.page !== page) {
+    app.dataset.page = page;
+    app.replaceChildren(h("div", { class: "loading", role: "status" }, "Reading " + NET.label + "…"));
+    window.scrollTo(0, 0);
+  }
   const seq = ++renderSeq;
   try {
     tickers.clear();
@@ -621,12 +718,16 @@ async function route() {
   } catch (e) {
     if (seq !== renderSeq) return;
     tickers.clear();
-    app.replaceChildren(h("div", { class: "empty" }, `Could not reach ${NET.label}: ${e.message || e}`));
+    app.replaceChildren(h("div", { class: "empty offline" },
+      icon("flow"), h("h2", {}, "Could not reach " + NET.label),
+      h("p", {}, e.message || String(e)),
+      h("button", { onclick: route }, "Retry")));
   }
 }
 
 $("#net").textContent = `${NET.label} · ${NET.chainId}`;
 $("#realm-link").href = REALM_URL;
+$("#realm-link").append(icon("external"));
 
 window.addEventListener("hashchange", route);
 onChange(async () => {
@@ -635,7 +736,10 @@ onChange(async () => {
 });
 // Pick up new blocks: streams others opened, withdrawals made elsewhere.
 setInterval(() => {
-  if (!busy && !document.hidden && !$("form", app)) route();
+  if (busy || document.hidden || $("form", app)) return;
+  const activity = $("#activity", app);
+  if (activity && !wallet()) loadStats(activity);
+  else route();
 }, 20000);
 
 renderWallet();
@@ -644,7 +748,7 @@ restore();
 
 const muteBtn = $("#mute");
 const paintMute = () => {
-  muteBtn.textContent = sound.isMuted() ? "Sound off" : "Sound on";
+  muteBtn.replaceChildren(icon(sound.isMuted() ? "muted" : "sound"), sound.isMuted() ? "Sound off" : "Sound on");
   muteBtn.setAttribute("aria-pressed", String(!sound.isMuted()));
 };
 muteBtn.onclick = () => {

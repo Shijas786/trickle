@@ -12,6 +12,7 @@ const NETWORKS = {
     label: "Onyx testnet",
     chainId: "onyx-1",
     rpc: "https://rpc.onyx.testnets.gno.land:443",
+    backupRpc: "https://onyx.rpc.onbloc.xyz:443",
     web: "https://onyx.testnets.gno.land",
     faucet: "https://faucet.gno.land",
   },
@@ -27,8 +28,9 @@ const NETWORKS = {
 const requested = new URLSearchParams(location.search).get("net");
 // Onyx stays the default until the mainnet realm is enabled by the chain approver;
 // mainnet is already selectable at ?net=main and becomes the default once live.
-export const NET = NETWORKS[requested] ?? NETWORKS.onyx;
-export const NET_KEY = NETWORKS[requested] ? requested : "onyx";
+export const NET_KEY = Object.hasOwn(NETWORKS, requested) ? requested : "onyx";
+export const NET = NETWORKS[NET_KEY];
+export const ALLOW_DEMO = NET_KEY !== "main";
 export const REALM = `gno.land/r/${OWNER}/trickle/v1`;
 // Payslip links shared before the /v1 move (#/s/<id>) name streams on this realm.
 export const LEGACY_REALM = `gno.land/r/${OWNER}/trickle`;

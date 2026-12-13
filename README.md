@@ -6,12 +6,15 @@ Built for the [Gnome Tavern](https://dorahacks.io/hackathon/gnome-tavern/detail)
 
 | | |
 |---|---|
-| Networks | Gno.land **mainnet** (`gnoland-1`) and Onyx testnet (`onyx-1`) — same `/trickle/v1` paths on both; the app defaults to mainnet, use `?net=onyx` for testnet |
+| Networks | [Onyx testnet](https://shijas786.github.io/trickle/?net=onyx) (`onyx-1`, default) and [Gno.land mainnet](https://shijas786.github.io/trickle/?net=main) (`gnoland-1`, requires package activation) |
 | Web app | <https://shijas786.github.io/trickle/> |
+| Demo | [Watch the walkthrough](https://shijas786.github.io/trickle/demo.mp4) |
 | Realm | `gno.land/r/g1a04glq8w6ts7r9yzyznpa99qkzwp8pewcf3aef/trickle/v1` |
 | Package | `gno.land/p/g1a04glq8w6ts7r9yzyznpa99qkzwp8pewcf3aef/trickle/v1` |
-| Realm deploy tx | `O664A7qc0SFciF/JQworJ4hGBWfeo4n8uWDv9IibxcY=` (block 1496101) |
-| Package deploy tx | `+mzgh6Cfg+05eaAumv4CWa4AzN7meXBuS+ybmO4mBGY=` (block 1496100) |
+| Mainnet realm | `9bSVjtN9tB0DYku2KNL0l+seoeZZhpsYiuYYXVgyCyA=` (block 2252549) |
+| Mainnet package | `qZcMpZvCuHYjca6RMBBELjV7FOTjlj+s1TARQEsmPpk=` (block 2252538) |
+| Onyx realm | `O664A7qc0SFciF/JQworJ4hGBWfeo4n8uWDv9IibxcY=` (block 1496101) |
+| Onyx package | `+mzgh6Cfg+05eaAumv4CWa4AzN7meXBuS+ybmO4mBGY=` (block 1496100) |
 
 Both are **live** on Onyx: [open the realm](https://onyx.testnets.gno.land/r/g1a04glq8w6ts7r9yzyznpa99qkzwp8pewcf3aef/trickle/v1), or try the app at <https://shijas786.github.io/trickle/>. See [Deployment](#deployment) to check it yourself.
 
@@ -20,6 +23,7 @@ Both are **live** on Onyx: [open the realm](https://onyx.testnets.gno.land/r/g1a
 | Claim | How to check |
 |---|---|
 | It is deployed on Gno.land testnet | Open the [realm page](https://onyx.testnets.gno.land/r/g1a04glq8w6ts7r9yzyznpa99qkzwp8pewcf3aef/trickle/v1) or run the `qpkgmeta_json` query under [Deployment](#deployment) |
+| The demo used real testnet transactions | [Stream 11](https://shijas786.github.io/trickle/?net=onyx#/p/11) paid 3.6 GNOT and refunded 2.4 GNOT from the 6 GNOT deposit. [Explore](https://shijas786.github.io/trickle/?net=onyx#/explore) shows the three payroll streams that followed. |
 | The logic is real Gno | [`gno/p/trickle/stream.gno`](gno/p/trickle/stream.gno) and [`gno/r/trickle/trickle.gno`](gno/r/trickle/trickle.gno) |
 | It is tested | `cd gno && gno test ./...`, or the "Gno tests" check on any commit |
 | Money streams per second | Open a stream in the web app and watch the balance tick; the Explore page totals every live stream |
@@ -112,7 +116,7 @@ gnodev local -add-account g1a04glq8w6ts7r9yzyznpa99qkzwp8pewcf3aef=100000000000u
 cd web && npm ci && npm run dev    # open http://localhost:5173/?net=dev
 ```
 
-Without `?net=dev` the app talks to the Onyx testnet.
+Use `?net=onyx` for test funds. The app checks both the Gno.land and Onbloc Onyx RPCs at startup and only uses a node reporting `onyx-1`. Transactions are not replayed across nodes. The demo wallet is disabled on mainnet; use Adena there.
 
 Open a stream from the command line:
 
@@ -136,7 +140,7 @@ gnokey maketx call \
 
 ## Deployment
 
-Both packages were submitted to `onyx-1` with `gnokey maketx addpkg` (transactions above). Onyx runs the `inert` code-submission policy: a submitted package is parked until the chain's package approver enables it. Both Trickle packages have been enabled and report `"status":"live"`. Check it with:
+The package and realm were submitted on both networks with `gnokey maketx addpkg`. Inclusion in a block does not make a package callable: a chain approver must enable it. To check the [mainnet realm](https://gno.land/r/g1a04glq8w6ts7r9yzyznpa99qkzwp8pewcf3aef/trickle/v1), substitute `https://rpc.gno.land:443` for the Onyx RPC below. For the pure package, change `/r/` to `/p/`.
 
 ```sh
 gnokey query vm/qpkgmeta_json \

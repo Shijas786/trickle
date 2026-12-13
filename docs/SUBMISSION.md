@@ -34,6 +34,9 @@ Payments on Gno.land today are one-off transfers. Streaming turns "pay 3,000 GNO
 
 ## Links
 
+- Web app: https://shijas786.github.io/trickle/
+- Video: https://shijas786.github.io/trickle/demo.mp4
+- Mainnet deployment: https://gno.land/r/g1a04glq8w6ts7r9yzyznpa99qkzwp8pewcf3aef/trickle/v1
 - Repository: https://github.com/Shijas786/trickle
 - Realm on Onyx testnet: https://onyx.testnets.gno.land/r/g1a04glq8w6ts7r9yzyznpa99qkzwp8pewcf3aef/trickle/v1
 - Realm path: `gno.land/r/g1a04glq8w6ts7r9yzyznpa99qkzwp8pewcf3aef/trickle/v1`
