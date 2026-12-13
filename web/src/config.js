@@ -1,6 +1,13 @@
 const OWNER = "g1a04glq8w6ts7r9yzyznpa99qkzwp8pewcf3aef";
 
 const NETWORKS = {
+  main: {
+    label: "Gno.land mainnet",
+    chainId: "gnoland-1",
+    rpc: "https://rpc.gno.land:443",
+    web: "https://gno.land",
+    faucet: "",
+  },
   onyx: {
     label: "Onyx testnet",
     chainId: "onyx-1",
@@ -18,8 +25,8 @@ const NETWORKS = {
 };
 
 const requested = new URLSearchParams(location.search).get("net");
-export const NET = NETWORKS[requested] ?? NETWORKS.onyx;
-export const NET_KEY = NETWORKS[requested] ? requested : "onyx";
+export const NET = NETWORKS[requested] ?? NETWORKS.main;
+export const NET_KEY = NETWORKS[requested] ? requested : "main";
 export const REALM = `gno.land/r/${OWNER}/trickle/v1`;
 // Payslip links shared before the /v1 move (#/s/<id>) name streams on this realm.
 export const LEGACY_REALM = `gno.land/r/${OWNER}/trickle`;
