@@ -6,7 +6,7 @@ Built for the [Gnome Tavern](https://dorahacks.io/hackathon/gnome-tavern/detail)
 
 | | |
 |---|---|
-| Network | Gno.land Onyx testnet (`onyx-1`) |
+| Networks | Gno.land **mainnet** (`gnoland-1`) and Onyx testnet (`onyx-1`) — same `/trickle/v1` paths on both; the app defaults to mainnet, use `?net=onyx` for testnet |
 | Web app | <https://shijas786.github.io/trickle/> |
 | Realm | `gno.land/r/g1a04glq8w6ts7r9yzyznpa99qkzwp8pewcf3aef/trickle/v1` |
 | Package | `gno.land/p/g1a04glq8w6ts7r9yzyznpa99qkzwp8pewcf3aef/trickle/v1` |
