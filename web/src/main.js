@@ -525,6 +525,27 @@ function composer(label, fields) {
   return { form, summary, submit };
 }
 
+async function submitPayment(form, submit, read) {
+  if (busy || submit.disabled) return;
+  const sender = wallet();
+  if (!sender) return toast("Connect a wallet first.", true);
+  submit.disabled = true;
+  try {
+    const d = read();
+    const startAt = d.delayS ? (await chain.stats()).now + d.delayS : 0;
+    if (!form.isConnected || wallet() !== sender) return;
+    const args = [d.to ?? d.pairs.join(","), startAt, d.cliffS, d.durationS, d.cancelable, d.memo];
+    const ok = d.pairs
+      ? await send(`${d.pairs.length} streams opened`, "CreateBatch", args, d.total, d.pairs.length)
+      : await send("Stream opened", "Create", args, d.total);
+    if (ok) location.hash = "#/";
+  } catch (e) {
+    toast(e.message, true);
+  } finally {
+    submit.disabled = false;
+  }
+}
+
 function showPayment(summary, d) {
   const count = d.pairs?.length ?? 1;
   summary.className = "summary";
@@ -561,15 +582,9 @@ async function viewNew() {
     }
   };
   form.addEventListener("input", refresh);
-  form.addEventListener("submit", async (ev) => {
+  form.addEventListener("submit", (ev) => {
     ev.preventDefault();
-    let d;
-    try { d = read(); } catch (e) { return toast(e.message, true); }
-    submit.disabled = true;
-    const startAt = d.delayS ? Math.floor(now()) + d.delayS : 0;
-    const ok = await send("Stream opened", "Create", [d.to, startAt, d.cliffS, d.durationS, d.cancelable, d.memo], d.total);
-    submit.disabled = false;
-    if (ok) location.hash = "#/";
+    submitPayment(form, submit, read);
   });
   refresh();
   return [h("h1", {}, "New ", h("em", {}, "stream")), h("p", { class: "lead" }, "Lock GNOT up front. Your recipient earns it second by second."), form];
@@ -607,15 +622,9 @@ async function viewPayroll() {
     }
   };
   form.addEventListener("input", refresh);
-  form.addEventListener("submit", async (ev) => {
+  form.addEventListener("submit", (ev) => {
     ev.preventDefault();
-    let d;
-    try { d = read(); } catch (e) { return toast(e.message, true); }
-    submit.disabled = true;
-    const startAt = d.delayS ? Math.floor(now()) + d.delayS : 0;
-    const ok = await send(`${d.pairs.length} streams opened`, "CreateBatch", [d.pairs.join(","), startAt, d.cliffS, d.durationS, d.cancelable, d.memo], d.total, d.pairs.length);
-    submit.disabled = false;
-    if (ok) location.hash = "#/";
+    submitPayment(form, submit, read);
   });
   refresh();
   return [h("h1", {}, "Team ", h("em", {}, "payroll")), h("p", { class: "lead" }, "Pay your team on the same schedule in a single transaction."), form];
