@@ -25,8 +25,10 @@ const NETWORKS = {
 };
 
 const requested = new URLSearchParams(location.search).get("net");
-export const NET = NETWORKS[requested] ?? NETWORKS.main;
-export const NET_KEY = NETWORKS[requested] ? requested : "main";
+// Onyx stays the default until the mainnet realm is enabled by the chain approver;
+// mainnet is already selectable at ?net=main and becomes the default once live.
+export const NET = NETWORKS[requested] ?? NETWORKS.onyx;
+export const NET_KEY = NETWORKS[requested] ? requested : "onyx";
 export const REALM = `gno.land/r/${OWNER}/trickle/v1`;
 // Payslip links shared before the /v1 move (#/s/<id>) name streams on this realm.
 export const LEGACY_REALM = `gno.land/r/${OWNER}/trickle`;
