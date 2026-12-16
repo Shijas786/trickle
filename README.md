@@ -6,7 +6,7 @@ Built for the [Gnome Tavern](https://dorahacks.io/hackathon/gnome-tavern/detail)
 
 | | |
 |---|---|
-| Networks | [Onyx testnet](https://shijas786.github.io/trickle/?net=onyx) (`onyx-1`, default) and [Gno.land mainnet](https://shijas786.github.io/trickle/?net=main) (`gnoland-1`, requires package activation) |
+| Networks | [Gno.land mainnet](https://shijas786.github.io/trickle/?net=main) (`gnoland-1`, default) and [Onyx testnet](https://shijas786.github.io/trickle/?net=onyx) (`onyx-1`, demo wallet) |
 | Web app | <https://shijas786.github.io/trickle/> |
 | Demo | [Watch the walkthrough](https://shijas786.github.io/trickle/demo.mp4) |
 | Realm | `gno.land/r/g1a04glq8w6ts7r9yzyznpa99qkzwp8pewcf3aef/trickle/v1` |
@@ -16,7 +16,7 @@ Built for the [Gnome Tavern](https://dorahacks.io/hackathon/gnome-tavern/detail)
 | Onyx realm | `O664A7qc0SFciF/JQworJ4hGBWfeo4n8uWDv9IibxcY=` (block 1496101) |
 | Onyx package | `+mzgh6Cfg+05eaAumv4CWa4AzN7meXBuS+ybmO4mBGY=` (block 1496100) |
 
-Both are **live** on Onyx: [open the realm](https://onyx.testnets.gno.land/r/g1a04glq8w6ts7r9yzyznpa99qkzwp8pewcf3aef/trickle/v1), or try the app at <https://shijas786.github.io/trickle/>. See [Deployment](#deployment) to check it yourself.
+Both are **live** on mainnet and Onyx: open the [mainnet realm](https://gno.land/r/g1a04glq8w6ts7r9yzyznpa99qkzwp8pewcf3aef/trickle/v1) or try the app at <https://shijas786.github.io/trickle/>. See [Deployment](#deployment) to check it yourself.
 
 ## Verify it in two minutes
 
