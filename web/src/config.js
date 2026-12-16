@@ -26,9 +26,8 @@ const NETWORKS = {
 };
 
 const requested = new URLSearchParams(location.search).get("net");
-// Onyx stays the default until the mainnet realm is enabled by the chain approver;
-// mainnet is already selectable at ?net=main and becomes the default once live.
-export const NET_KEY = Object.hasOwn(NETWORKS, requested) ? requested : "onyx";
+// The mainnet realm is enabled; Onyx remains available for demo-wallet testing.
+export const NET_KEY = Object.hasOwn(NETWORKS, requested) ? requested : "main";
 export const NET = NETWORKS[NET_KEY];
 export const ALLOW_DEMO = NET_KEY !== "main";
 export const REALM = `gno.land/r/${OWNER}/trickle/v1`;
